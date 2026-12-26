@@ -1,0 +1,47 @@
+{
+  "name": "musikposter",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:web": "tsc --noEmit && VITE_WEB=1 vite build --base ./ --outDir dist-web",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@expo-google-fonts/anton": "^0.4.2",
+    "@expo-google-fonts/archivo-black": "^0.4.1",
+    "@expo-google-fonts/archivo-narrow": "^0.4.2",
+    "@expo-google-fonts/dancing-script": "^0.4.2",
+    "@expo-google-fonts/grenze-gotisch": "^0.4.2",
+    "@expo-google-fonts/ibm-plex-mono": "^0.4.2",
+    "@expo-google-fonts/instrument-serif": "^0.4.1",
+    "@expo-google-fonts/monsieur-la-doulaise": "^0.4.1",
+    "@expo-google-fonts/mrs-saint-delafield": "^0.4.1",
+    "@expo-google-fonts/onest": "^0.4.2",
+    "@expo-google-fonts/pinyon-script": "^0.4.1",
+    "@expo-google-fonts/pixelify-sans": "^0.4.2",
+    "@expo-google-fonts/playfair-display": "^0.4.2",
+    "@expo-google-fonts/schibsted-grotesk": "^0.4.2",
+    "@expo-google-fonts/source-serif-4": "^0.4.2",
+    "@expo-google-fonts/unbounded": "^0.4.1",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "fontkit": "^3.1.1",
+    "onnxruntime-web": "^1.21.0",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/fontkit": "^2.0.9",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

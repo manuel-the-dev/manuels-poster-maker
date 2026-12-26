@@ -1,0 +1,8 @@
+node_modules
+dist
+dist-web
+modelle
+referenzen
+.claude
+.DS_Store
+*.teil
