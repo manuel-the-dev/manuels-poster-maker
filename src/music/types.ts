@@ -2,6 +2,8 @@ export type ReleaseKind = 'Album' | 'EP' | 'Single'
 export interface Hit {
   key: string
   source: 'itunes' | 'musicbrainz'
+  /** Bekanntheit des Songtreffers, je höher desto bekannter */
+  fame?: number
   id: string
   title: string
   artist: string

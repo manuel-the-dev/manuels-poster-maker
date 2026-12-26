@@ -1,21 +1,21 @@
 import { loadItunes, norm, searchItunes } from './itunes'
 import { loadMusicBrainz, searchMusicBrainz } from './musicbrainz'
+import { isExact } from './songs'
 import type { AlbumData, Hit } from './types'
 
 const rank = { Album: 0, EP: 1, Single: 2 }
 
-/** Exakter Künstler, exakter Albumtitel, exakter Song, dann Teiltreffer; darin Alben vor EPs vor Singles, neueste zuerst. */
+/** Exakter Künstler, dann exakter Album- oder Songtitel, dann Teiltreffer; darin die bekanntesten zuerst, Alben vor EPs vor Singles. */
 export function sort(hits: Hit[], q: string) {
   const n = norm(q)
   const both = (a: string, b: string) => `${a} ${b}` === n || `${b} ${a}` === n
   const score = (h: Hit) => {
     const a = norm(h.artist), t = norm(h.title)
     if (a === n) return 0
-    if (t === n || both(a, t)) return h.kind === 'Single' ? 2 : 1
+    if (t === n || both(a, t)) return 1
     if (h.song) {
-      // Zusätze wie „(feat. …)“ zählen beim Vergleich nicht mit.
-      const s = norm(h.song.replace(/\s*[([].*$/, ''))
-      return s === n || both(a, s) ? 2 : 3
+      // DJ-Mixe enthalten den Song nur als Ausschnitt.
+      return isExact(q, h.song, h.artist) && !/\((?:mixed|gemischt)\)/i.test(h.song) ? 1 : 3
     }
     return ` ${a} `.includes(` ${n} `) || t.includes(n) ? 4 : 5
   }
@@ -23,7 +23,7 @@ export function sort(hits: Hit[], q: string) {
   // Zufallstreffer der Dienste nur zeigen, wenn es nichts Besseres gibt.
   const good = rated.filter((x) => x.s < 5)
   return (good.length ? good : rated)
-    .sort((a, b) => a.s - b.s || rank[a.h.kind] - rank[b.h.kind] || (a.s < 2 ? b.h.year.localeCompare(a.h.year) : a.i - b.i))
+    .sort((a, b) => a.s - b.s || (a.s > 0 ? (b.h.fame ?? 0) - (a.h.fame ?? 0) : 0) || rank[a.h.kind] - rank[b.h.kind] || (a.s < 1 ? b.h.year.localeCompare(a.h.year) : a.i - b.i))
     .map((x) => x.h)
 }
 

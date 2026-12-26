@@ -1,5 +1,6 @@
 import { formatDate, formatLength } from '../lib/time'
 import { cachedJson, get, getJson } from './http'
+import { findArtists, isExact, lead, type Tip } from './songs'
 import type { AlbumData, Hit } from './types'
 
 const API = 'https://itunes.apple.com'
@@ -31,10 +32,22 @@ export function matchesSong(q: string, track: string, artist: string): boolean {
     words.some((w) => inTitle.includes(` ${w}`) && !inArtist.includes(` ${w}`))
 }
 
+/** Alle Songs dieser Künstler. Der Umweg über die Künstlernummer liefert auch, was die Textsuche verschweigt. */
+async function songsOf(who: Tip[], signal?: AbortSignal): Promise<Raw[]> {
+  const ask = (path: string) => cachedJson<Reply>(`${API}/${path}&country=${COUNTRY}`, signal).then((r) => r.results, () => { signal?.throwIfAborted(); return [] as Raw[] })
+  const found = await Promise.all(who.map((t) => ask(`search?term=${encodeURIComponent(t.artist)}&entity=musicArtist&limit=10`)))
+  // Namen gibt es mehrfach; die ersten Gleichnamigen genügen.
+  const ids = who.flatMap((t, i) => found[i].filter((r) => norm(r.artistName) === norm(t.artist)).slice(0, 3).map((r) => r.artistId))
+  return ids.length ? ask(`lookup?id=${ids.join(',')}&entity=song&limit=200`) : []
+}
+
 export async function searchItunes(q: string, signal?: AbortSignal): Promise<Hit[]> {
   const term = encodeURIComponent(norm(q) || q)
   const find = (entity: string, limit: number) => cachedJson<Reply>(`${API}/search?term=${term}&entity=${entity}&country=${COUNTRY}&limit=${limit}`, signal)
-  const [albums, songs] = await Promise.all([find('album', 50), find('song', 200)])
+  const [albums, songs, tips] = await Promise.all([find('album', 50), find('song', 200), findArtists(q, signal)])
+  const best = tips.some((t) => t.exact) ? tips.filter((t) => t.exact).slice(0, 3) : tips.slice(0, 2)
+  const known = await songsOf(best.filter((t) => !songs.results.some((r) => r.trackName && norm(lead(r.artistName)) === norm(t.artist) && isExact(q, r.trackName, r.artistName))), signal)
+  const fame = new Map(tips.map((t) => [norm(t.artist), t.count]))
 
   // Die Suche allein ist lückenhaft: Kommt ein Künstlername in der Eingabe vor, seine Diskografie bzw. Songs nachladen.
   const n = ` ${norm(q)} `
@@ -57,7 +70,7 @@ export async function searchItunes(q: string, signal?: AbortSignal): Promise<Hit
     if (old) { old.song ??= song; return }
     const { title, kind } = splitName(r.collectionName, r.trackCount ?? 0)
     hits.set(r.collectionId, {
-      key: `it${r.collectionId}`, source: 'itunes', id: String(r.collectionId), title, kind, song,
+      key: `it${r.collectionId}`, source: 'itunes', id: String(r.collectionId), title, kind, song, fame: fame.get(norm(lead(r.collectionArtistName ?? r.artistName))),
       artist: r.collectionArtistName ?? r.artistName, year: (r.releaseDate ?? '').slice(0, 4), trackCount: r.trackCount ?? null,
       thumb: (r.artworkUrl100 ?? '').replace(/\/[^/]+$/, '/200x200bb.jpg'),
     })
@@ -65,7 +78,7 @@ export async function searchItunes(q: string, signal?: AbortSignal): Promise<Hit
   for (const r of [...disco, ...albums.results]) if (r.wrapperType === 'collection') add(r)
   // Manche Alben kennt nur die Songsuche: über den Albumnamen ihrer Songs aufnehmen.
   for (const r of songs.results) if (matchesSong(q, r.collectionName ?? '', r.collectionArtistName ?? r.artistName)) add(r)
-  for (const r of [...songs.results, ...own])
+  for (const r of [...songs.results, ...own, ...known])
     if (r.wrapperType === 'track' && r.kind === 'song' && r.trackName && matchesSong(q, r.trackName, r.artistName)) add(r, r.trackName)
   return [...hits.values()]
 }

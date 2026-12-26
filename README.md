@@ -31,7 +31,7 @@ Alles läuft auf dem eigenen Gerät, Fotos werden nie hochgeladen.
 - `src/poster/fonts.ts` Textsatz aus den Schriftdateien, Grundlage für Vorschau und Export
 - `src/collage` Collage: `compose.ts` ordnet Personen an, `templates.ts` Vorlagen, `paint.ts` zeichnet Vorschau und Export, `segment.ts`, `worker.ts` und `matte.ts` stellen frei, `extras.ts` freie Texte und Formen
 - `src/poster/backdrop.ts`, `dress.ts` und `src/collage/texture.ts` Hintergründe und Cover-Effekte
-- `src/music` iTunes, Ersatz MusicBrainz und Cover Art Archive
+- `src/music` iTunes (LRCLIB hilft, zu einem Songtitel den Künstler zu finden), Ersatz MusicBrainz und Cover Art Archive
 - `src/export` PDF (Vektor, eingebettete Schriften) und PNG (300 dpi, streifenweise)
 - `src/lib/db.ts` Projekte in der Browser-Datenbank
 - `freistellen.ts` lokaler Dienst fürs Freistellen mit macOS
