@@ -1,4 +1,4 @@
-import { measure } from './fonts'
+import { measure, songFont, songScale } from './fonts'
 import { largest, wrap, type Style } from './text'
 import type { FontKey, SceneItem, Track } from './types'
 
@@ -18,7 +18,8 @@ interface Opt {
  * Setzt die Songliste in eine Fläche: wählt Spaltenzahl und Schriftgröße so,
  * dass alles lesbar ist und garantiert hineinpasst.
  */
-export function layoutSongs(tracks: Track[], box: Box, o: Opt): { items: SceneItem[]; size: number; bottom: number } {
+export function layoutSongs(tracks: Track[], box: Box, opt: Opt): { items: SceneItem[]; size: number; bottom: number } {
+  const o = { ...opt, font: songFont() ?? opt.font, max: opt.max * songScale() }
   const n = tracks.length
   const font = o.font ?? 'regular', TITLE: Style = { font }
   const say = (t: string) => (o.caps ? t.toLocaleUpperCase('de') : t)

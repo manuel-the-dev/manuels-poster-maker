@@ -5,7 +5,7 @@ import type { AlbumDoc, TitleStyle } from './poster/types'
 export const plainTitle: TitleStyle = { size: 100, spacing: 0, slant: 0, weight: 0, letters: null, color: null, artist: false, align: 'links' }
 
 export const emptyDoc: AlbumDoc = {
-  id: crypto.randomUUID(), mode: 'album', collage: emptyCollage, template: 'klassik', backdrop: emptyBackdrop, coverLook: {}, titleFont: null, titleStyle: plainTitle, textFont: null, sign: { show: null, text: null, font: 'hand' }, title: '', artist: '', year: '', release: '', label: '', paper: null, countText: null, totalText: null,
+  id: crypto.randomUUID(), mode: 'album', collage: emptyCollage, template: 'klassik', backdrop: emptyBackdrop, coverLook: {}, titleFont: null, titleStyle: plainTitle, textFont: null, textColor: null, songFont: null, songColor: null, sign: { show: null, text: null, font: 'hand' }, title: '', artist: '', year: '', release: '', label: '', paper: null, countText: null, totalText: null,
   customText: '', tracks: [], spotify: { show: false, url: null, title: '', path: null }, coverId: null, showPalette: true, palette: [],
   width: 500, height: 700, frame: 'ohne', mat: false, wall: false, bleed: false,
 }

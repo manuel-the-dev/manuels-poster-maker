@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type Keyboar
 import { assets } from '../lib/image'
 import { autoCount, autoTotal, parseLength } from '../lib/time'
 import { colorsFor } from '../poster/color'
+import { isSingle } from '../poster/templates'
 import { missingChars } from '../poster/fonts'
 import type { AlbumDoc, Track } from '../poster/types'
 import type { SetDoc } from '../store'
@@ -49,7 +50,7 @@ export function Editor({ doc, set, upload }: Props) {
   const texts = (
       <section>
         <h2>Texte</h2>
-        <Field label="Albumtitel" value={doc.title} onChange={(title) => set({ title }, 'title')} />
+        <Field label={isSingle(doc) ? 'Songtitel' : 'Albumtitel'} value={doc.title} onChange={(title) => set({ title }, 'title')} />
         <Field label="Künstler" value={doc.artist} onChange={(artist) => set({ artist }, 'artist')} />
         <div className="three">
           <Field label="Jahr" value={doc.year} onChange={(year) => set({ year }, 'year')} />
@@ -79,8 +80,8 @@ export function Editor({ doc, set, upload }: Props) {
         <Templates doc={doc} cover={cover ?? null} set={set} />
       </section>
 
-      {!own && texts}
       <FontPicker doc={doc} set={set} />
+      {!own && texts}
       <SignPicker doc={doc} set={set} />
 
       <section>

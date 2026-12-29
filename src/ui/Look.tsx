@@ -4,7 +4,7 @@ import { inkBox, textToPath } from '../poster/fonts'
 import { signOf } from '../poster/titled'
 import type { AlbumDoc, Backdrop, BackdropKind, TextFont, TitleFont, TitleStyle } from '../poster/types'
 import { plainTitle, type SetDoc } from '../store'
-import { memo } from 'react'
+import { memo, useState } from 'react'
 
 export function Slider({ label, value, onChange, min = 0, max = 100, unit = '' }: { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number; unit?: string }) {
   return <label className="slider"><span>{label}</span><input type="range" min={min} max={max} value={value} onChange={(e) => onChange(+e.target.value)} /><output>{value}{unit}</output></label>
@@ -90,43 +90,77 @@ const LETTERS: [TitleStyle['letters'], string][] = [[null, 'Wie Vorlage'], ['nor
 /** Hier steht der Künstler ohnehin in der Titelschrift oder gar nicht einzeln. */
 const SAME = new Set(['achse', 'kante', 'takt', 'kopie'])
 
-/** Alles rund um die Schrift, gleich für Album-Poster und Collage */
+/** Farbe zum Antippen: wie die Vorlage, Schwarz, Weiß, Farben des Covers oder frei gewählt */
+function ColorRow({ label, value, palette, onChange }: { label: string; value: string | null; palette: string[]; onChange: (v: string | null, key?: string) => void }) {
+  const list = [...new Set(['#ffffff', '#000000', ...palette.map((p) => p.toLowerCase())])]
+  return (
+    <div className="swatches" role="group" aria-label={label}>
+      <button className="auto" aria-pressed={value === null} onClick={() => onChange(null)}>Wie Vorlage</button>
+      {list.map((c) => <button key={c} className="dot" style={{ background: c }} aria-label={{ '#ffffff': 'Weiß', '#000000': 'Schwarz' }[c] ?? `Farbe ${c}`} aria-pressed={value?.toLowerCase() === c} onClick={() => onChange(c)} />)}
+      <label className="free">Eigene<input type="color" aria-label={`${label}, eigene Farbe`} value={value ?? '#ff3b26'} onChange={(e) => onChange(e.target.value, 'color')} /></label>
+    </div>
+  )
+}
+
+/** Diese Schriften bleiben auch klein in der Songliste lesbar. */
+const LIST_FONTS = FONTS.filter(([f]) => !['schwung', 'feder', 'signatur'].includes(f))
+
+/** Schrift und Farbe von Titel, Songs und kleinen Texten; die Collage kennt keine Songs. */
 export function FontPicker({ doc, set }: { doc: AlbumDoc; set: SetDoc }) {
-  const st = doc.titleStyle, album = doc.mode === 'album'
+  const [part, setPart] = useState<'titel' | 'songs' | 'texte'>('titel')
+  const st = doc.titleStyle, album = doc.mode === 'album', colors = doc.palette
+  const songs = doc.tracks.filter((t) => t.title.trim()).length > 1
+  const now = part === 'songs' && !(album && songs) ? 'titel' : part
   const tune = (p: Partial<TitleStyle>, key = '') => set((d) => ({ titleStyle: { ...d.titleStyle, ...p } }), key && `ts${key}`)
-  const changed = doc.titleFont !== null || doc.textFont !== null || JSON.stringify(st) !== JSON.stringify(plainTitle)
+  const changed = doc.titleFont !== null || doc.textFont !== null || doc.textColor !== null || doc.songFont !== null || doc.songColor !== null || JSON.stringify(st) !== JSON.stringify(plainTitle)
   return (
     <section>
       <div className="row">
-        <h2>Schrift</h2>
-        {changed && <button className="link" onClick={() => set({ titleFont: null, textFont: null, titleStyle: plainTitle })}>Zurücksetzen</button>}
+        <h2>Schrift und Farbe</h2>
+        {changed && <button className="link" onClick={() => set({ titleFont: null, textFont: null, textColor: null, songFont: null, songColor: null, titleStyle: plainTitle })}>Zurücksetzen</button>}
       </div>
-      <span className="label">Titel</span>
-      <div className="choice fonts" role="group" aria-label="Titelschrift">
-        <button aria-pressed={doc.titleFont === null} onClick={() => set({ titleFont: null })}>Wie Vorlage</button>
-        {FONTS.map(([f, name]) => <button key={f} aria-label={name} title={name} aria-pressed={doc.titleFont === f} onClick={() => set({ titleFont: f })}><Sample text={name} font={f} /></button>)}
+      <div className="modes parts" role="group" aria-label="Was ändern?">
+        {([['titel', album && !songs ? 'Songtitel' : 'Titel'], ...(album && songs ? [['songs', 'Songs']] : []), ['texte', 'Kleine Texte']] as [typeof part, string][]).map(([k, name]) => <button key={k} aria-pressed={now === k} onClick={() => setPart(k)}>{name}</button>)}
       </div>
-      <Slider label="Größe" min={40} max={200} unit=" %" value={st.size} onChange={(size) => tune({ size }, 'size')} />
-      <Slider label="Abstand" min={-8} max={50} value={st.spacing} onChange={(spacing) => tune({ spacing }, 'spacing')} />
-      <Slider label="Schräge" min={0} max={25} unit="°" value={st.slant} onChange={(slant) => tune({ slant }, 'slant')} />
-      <Slider label="Dicke" value={st.weight} onChange={(weight) => tune({ weight }, 'weight')} />
-      <div className="choice" role="group" aria-label="Groß- und Kleinschreibung">
-        {LETTERS.map(([v, name]) => <button key={name} aria-pressed={st.letters === v} onClick={() => tune({ letters: v })}>{name}</button>)}
-      </div>
-      {album && (doc.template === 'pur' || doc.template === 'schnitt') && (
-        <div className="choice" role="group" aria-label="Ausrichtung">
-          {(['links', 'mitte', 'rechts'] as const).map((v) => <button key={v} aria-pressed={st.align === v} onClick={() => tune({ align: v })}>{{ links: 'Links', mitte: 'Mitte', rechts: 'Rechts' }[v]}</button>)}
+      {now === 'titel' && <>
+        <span className="label">Farbe</span>
+        <ColorRow label="Titelfarbe" value={st.color} palette={colors} onChange={(color, key) => tune({ color }, key)} />
+        <span className="label">Schrift</span>
+        <div className="choice fonts" role="group" aria-label="Titelschrift">
+          <button aria-pressed={doc.titleFont === null} onClick={() => set({ titleFont: null })}>Wie Vorlage</button>
+          {FONTS.map(([f, name]) => <button key={f} aria-label={name} title={name} aria-pressed={doc.titleFont === f} onClick={() => set({ titleFont: f })}><Sample text={name} font={f} /></button>)}
         </div>
-      )}
-      <div className="colors">
-        <Color label="Titelfarbe" value={st.color ?? '#ffffff'} onChange={(color) => tune({ color }, 'color')} />
-        {st.color && <button className="link" onClick={() => tune({ color: null })}>Farbe der Vorlage</button>}
+        <Slider label="Größe" min={40} max={200} unit=" %" value={st.size} onChange={(size) => tune({ size }, 'size')} />
+        <Slider label="Abstand" min={-8} max={50} value={st.spacing} onChange={(spacing) => tune({ spacing }, 'spacing')} />
+        <Slider label="Schräge" min={0} max={25} unit="°" value={st.slant} onChange={(slant) => tune({ slant }, 'slant')} />
+        <Slider label="Dicke" value={st.weight} onChange={(weight) => tune({ weight }, 'weight')} />
+        <div className="choice" role="group" aria-label="Groß- und Kleinschreibung">
+          {LETTERS.map(([v, name]) => <button key={name} aria-pressed={st.letters === v} onClick={() => tune({ letters: v })}>{name}</button>)}
+        </div>
+        {album && (doc.template === 'pur' || doc.template === 'schnitt') && (
+          <div className="choice" role="group" aria-label="Ausrichtung">
+            {(['links', 'mitte', 'rechts'] as const).map((v) => <button key={v} aria-pressed={st.align === v} onClick={() => tune({ align: v })}>{{ links: 'Links', mitte: 'Mitte', rechts: 'Rechts' }[v]}</button>)}
+          </div>
+        )}
         {album && !SAME.has(doc.template) && <label className="switch"><input type="checkbox" checked={st.artist} onChange={(e) => tune({ artist: e.target.checked })} />Künstler in derselben Schrift</label>}
-      </div>
-      <span className="label">Songs und kleine Texte</span>
-      <div className="choice" role="group" aria-label="Textschrift">
-        {TEXTS.map(([f, name]) => <button key={name} aria-pressed={doc.textFont === f} onClick={() => set({ textFont: f })}>{name}</button>)}
-      </div>
+      </>}
+      {now === 'songs' && <>
+        <span className="label">Farbe</span>
+        <ColorRow label="Farbe der Songs" value={doc.songColor} palette={colors} onChange={(songColor, key) => set({ songColor }, key && 'songcolor')} />
+        <span className="label">Schrift</span>
+        <div className="choice fonts" role="group" aria-label="Schrift der Songs">
+          <button aria-pressed={doc.songFont === null} onClick={() => set({ songFont: null })}>Wie Vorlage</button>
+          {LIST_FONTS.map(([f, name]) => <button key={f} aria-label={name} title={name} aria-pressed={doc.songFont === f} onClick={() => set({ songFont: f })}><Sample text={name} font={f} /></button>)}
+        </div>
+      </>}
+      {now === 'texte' && <>
+        {album && <><span className="label">Farbe von Künstler und Angaben</span>
+          <ColorRow label="Farbe der kleinen Texte" value={doc.textColor} palette={colors} onChange={(textColor, key) => set({ textColor }, key && 'textcolor')} /></>}
+        <span className="label">Schrift</span>
+        <div className="choice" role="group" aria-label="Textschrift">
+          {TEXTS.map(([f, name]) => <button key={name} aria-pressed={doc.textFont === f} onClick={() => set({ textFont: f })}>{name}</button>)}
+        </div>
+      </>}
     </section>
   )
 }

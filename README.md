@@ -10,7 +10,7 @@ Musikposter und Künstler-Collagen selbst gestalten und in Druckqualität laden.
     npm run dev      # http://localhost:5180
     npm test         # Layout-Tests über alle Formate und Songzahlen
 
-Zwei Arten von Postern: Album-Poster und Künstler-Collage, mit zwölf und elf Vorlagen. Hintergrund (Verlauf, Aura, Unscharf, Bild groß, Grunge, Zerknittert), Schrift (Art, Größe, Abstand, Schräge, Dicke, Farbe) und Bildeffekte sind frei wählbar. Dazu Formate, Rahmenvorschau, Spotify-Code, PDF- und PNG-Export, Projekte. Souly-Poster bekommen unten rechts von selbst eine Unterschrift, für andere Künstler lässt sie sich einschalten.
+Zwei Arten von Postern: Album-Poster und Künstler-Collage, mit 22 und elf Vorlagen (zehn der Album-Vorlagen sind für einzelne Songs gemacht). Hintergrund (Verlauf, Aura, Unscharf, Bild groß, Grunge, Zerknittert), Schrift (Art, Größe, Abstand, Schräge, Dicke, Farbe, getrennt für Titel, Songs und kleine Texte) und Bildeffekte sind frei wählbar. Dazu Formate, Rahmenvorschau, Spotify-Code, PDF- und PNG-Export, Projekte. Souly-Poster bekommen unten rechts von selbst eine Unterschrift, für andere Künstler lässt sie sich einschalten.
 
 ## Freistellen
 

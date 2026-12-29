@@ -27,8 +27,8 @@ const SCRIPT = new Set<FontKey>(['schwung', 'feder', 'signatur', 'hand'])
 /** Ausgleich für Schriften, die bei gleicher Größe viel kleiner wirken */
 const BOOST: Partial<Record<FontKey, number>> = { schwung: 2.1, feder: 1.6, signatur: 2, hand: 1.25, kursiv: 1.05 }
 
-interface Setting { font: TitleFont | null; style: TitleStyle | null; text: TextFont | null; room: boolean }
-let now: Setting = { font: null, style: null, text: null, room: false }
+interface Setting { font: TitleFont | null; style: TitleStyle | null; text: TextFont | null; room: boolean; songs: TitleFont | null }
+let now: Setting = { font: null, style: null, text: null, room: false, songs: null }
 const isTitle = (k: FontKey) => k === 'head' || k === 'display'
 const real = (k: FontKey): FontKey => {
   const r = k === 'head' ? now.font ?? 'bold' : k === 'display' ? now.font ?? 'schmal' : k
@@ -63,15 +63,18 @@ export const titleDrop = (line: string, given = 0.2) => (custom() || (!upper() &
 /** Zusatz zum engen Zeilenabstand der Versalien, sobald es Unterlängen gibt */
 export const titleLead = () => (upper() ? 0 : 0.16)
 export const titleAlign = () => now.style?.align ?? 'links'
+/** Eigene Schrift der Songliste und ihr Größenausgleich */
+export const songFont = () => now.songs
+export const songScale = () => (now.songs ? BOOST[now.songs] ?? 1 : 1)
 /** Schrift des Künstlernamens */
 export const artistFont = (k: FontKey): FontKey => (now.style?.artist ? 'head' : k)
 export const artistScale = () => (now.style?.artist ? (now.font ? BOOST[now.font] ?? 1 : 1) : 1)
 export const artistCaps = (t: string) => (now.style?.artist && script() ? t : t.toLocaleUpperCase('de'))
 
 /** Setzt eine Szene mit der gewählten Titel- und Textschrift. */
-export function withTitleFont<T extends { items: SceneItem[] }>(font: TitleFont | null, layout: () => T, style: TitleStyle | null = null, text: TextFont | null = null, room = false): T {
+export function withTitleFont<T extends { items: SceneItem[] }>(font: TitleFont | null, layout: () => T, style: TitleStyle | null = null, text: TextFont | null = null, room = false, songs: TitleFont | null = null): T {
   const before = now
-  now = { font, style, text, room }
+  now = { font, style, text, room, songs }
   try {
     const s = layout()
     for (const i of s.items) {

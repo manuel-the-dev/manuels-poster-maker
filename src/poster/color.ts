@@ -17,12 +17,21 @@ const mix = (a: string, b: string, t: number) => {
 
 export interface Colors { paper: string; ink: string; muted: string; blank: string; merged: boolean }
 
+const WHITE = new Set<AlbumDoc['template']>(['schnitt', 'galerie'])
+/** Diese Vorlagen stehen auf einer kräftigen Farbe aus dem Cover. */
+const TINT = new Set<AlbumDoc['template']>(['platte', 'sofort'])
+function tint(palette: string[]) {
+  const score = (h: string) => { const v = rgb(h), a = Math.max(...v), s = a ? (a - Math.min(...v)) / a : 0; return a < 70 ? 0 : s * Math.min(1, a / 170) }
+  const best = [...palette].filter((p) => /^#[0-9a-f]{6}$/i.test(p)).sort((a, b) => score(b) - score(a))[0]
+  return best && score(best) > 0.22 ? best : '#dedbd2'
+}
+
 /** Automatisch: Bei einfarbigem Rand geht das Cover nahtlos ins Papier über, sonst Schwarz. */
 export function colorsFor(doc: AlbumDoc, cover: ImageAsset | null): Colors {
   const { kind, dark } = backdropOf(doc, cover)
   const plain = kind === 'farbe'
   const edge = plain ? cover?.edge ?? null : null
-  const paper = plain ? doc.paper ?? (doc.template === 'schnitt' ? '#ffffff' : edge ?? '#000000') : groundPaper(kind, dark, doc.paper)
+  const paper = plain ? doc.paper ?? (WHITE.has(doc.template) ? '#ffffff' : TINT.has(doc.template) ? tint(doc.palette) : edge ?? '#000000') : groundPaper(kind, dark, doc.paper)
   const ink = contrast(paper, '#ffffff') > contrast(paper, '#0a0a0a') ? '#ffffff' : '#0a0a0a'
   // So zurückhaltend wie möglich, aber immer mit lesbarem Kontrast.
   let muted = ink

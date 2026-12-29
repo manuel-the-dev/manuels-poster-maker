@@ -19,6 +19,7 @@ export interface AlbumDoc {
   mode: 'album' | 'collage'
   collage: Collage
   template: 'klassik' | 'achse' | 'kante' | 'gross' | 'takt' | 'tour' | 'kopie' | 'player' | 'schnitt' | 'nebel' | 'etikett' | 'pur'
+    | 'vollbild' | 'platte' | 'riesig' | 'sofort' | 'baender' | 'echo' | 'zeilen' | 'szenen' | 'kacheln' | 'galerie'
   backdrop: Backdrop
   /** Eigene Bildeffekte auf dem Cover */
   coverLook: Partial<Look>
@@ -26,6 +27,11 @@ export interface AlbumDoc {
   titleFont: TitleFont | null
   titleStyle: TitleStyle
   textFont: TextFont | null
+  /** Eigene Farbe für Künstler und Angaben; null = wie die Vorlage */
+  textColor: string | null
+  /** Schrift und Farbe der Songliste; null = wie die kleinen Texte */
+  songFont: TitleFont | null
+  songColor: string | null
   /** Unterschrift unten rechts. show null: von selbst bei Souly; text null: Künstlername */
   sign: { show: boolean | null; text: string | null; font: TitleFont }
   title: string

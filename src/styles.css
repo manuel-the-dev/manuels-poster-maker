@@ -239,3 +239,17 @@ input[aria-invalid=true] { box-shadow: inset 0 0 0 1.5px #c22; }
   .panel { grid-column: 1; grid-row: 1; }
   .stage { grid-column: 2; grid-row: 1; }
 }
+
+/* Schrift und Farbe */
+.modes.parts { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 0; }
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.swatches .auto { background: var(--field); border-radius: 4px; padding: 6px 10px; }
+.swatches .auto[aria-pressed=true] { background: var(--ink); color: #fff; }
+.swatches .dot { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 1px #0003; }
+.swatches .dot[aria-pressed=true] { box-shadow: inset 0 0 0 1px #0003, 0 0 0 2px #fff, 0 0 0 4px var(--ink); }
+.swatches .free { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.swatches .free input { width: 30px; height: 30px; padding: 0; border: 0; background: none; appearance: none; cursor: pointer; }
+.swatches .free input::-webkit-color-swatch-wrapper { padding: 0; }
+.swatches .free input::-webkit-color-swatch { border: 1px solid #0003; border-radius: 4px; }
+.templates + .label { margin-top: 8px; }
+@media (max-width: 860px) { .swatches .dot, .swatches .free input { width: 38px; height: 38px; } .swatches .auto { padding: 9px 12px; } .modes.parts button { padding: 9px 4px; } }

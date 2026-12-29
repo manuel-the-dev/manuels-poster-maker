@@ -9,12 +9,12 @@ import type { AlbumDoc, FontKey, ImageAsset, Scene } from '../types'
 
 /** Vorlagen nach aktuellen Tourplakaten und Rap-Postern. */
 
-const BIG: Style = { font: 'display', tracking: -0.015 }
+export const BIG: Style = { font: 'display', tracking: -0.015 }
 const HEAD: Style = { font: 'head', tracking: -0.028 }
 const BODY: Style = { font: 'regular' }
 const lead = (l: string) => Math.max(0.86, inkTop(l, 'display') + 0.1 + titleLead())
 
-function setup(doc: AlbumDoc, W: number, H: number, img: ImageAsset | null) {
+export function setup(doc: AlbumDoc, W: number, H: number, img: ImageAsset | null) {
   const c = colorsFor(doc, img), b = builder(W, H, c), { u } = b
   const m = 6.5 * u
   return {
@@ -28,10 +28,10 @@ function setup(doc: AlbumDoc, W: number, H: number, img: ImageAsset | null) {
     rw: img ? img.width / Math.max(img.width, img.height) : 1, rh: img ? img.height / Math.max(img.width, img.height) : 1,
   }
 }
-type Setup = ReturnType<typeof setup>
+export type Setup = ReturnType<typeof setup>
 
 /** Größter Versalientitel in Breite, Höhe und Zeilenzahl; Wörter bleiben ganz. */
-function big(text: string, w: number, h: number, lines: number, max: number) {
+export function big(text: string, w: number, h: number, lines: number, max: number) {
   if (!text) return { size: 0, lines: [] as string[], height: 0 }
   const tall = (l: string[], s: number) => (inkTop(l[0], 'display') + l.slice(1).reduce((a, x) => a + lead(x), 0) + titleDrop(l[l.length - 1], 0)) * s
   const size = largestTitle((s) => {
@@ -41,7 +41,7 @@ function big(text: string, w: number, h: number, lines: number, max: number) {
   const l = wrap(text, BIG, size, w)
   return { size, lines: l, height: tall(l, size) }
 }
-function drawBig(s: Setup, t: ReturnType<typeof big>, x: number, y: number, fill: string, w?: number) {
+export function drawBig(s: Setup, t: ReturnType<typeof big>, x: number, y: number, fill: string, w?: number) {
   t.lines.forEach((l, i) => {
     y += (i ? lead(l) : inkTop(l, 'display')) * t.size
     s.b.text('titel', l, w === undefined ? x : x + (w - measure(l, 'display', t.size, BIG.tracking)) / 2, y, t.size, 'display', fill, { tracking: BIG.tracking })
@@ -52,7 +52,7 @@ function drawBig(s: Setup, t: ReturnType<typeof big>, x: number, y: number, fill
  * Fuß auf der Grundlinie: eigener Text, Angaben, Farben und Spotify-Code.
  * Gibt die Oberkante zurück; draw = false misst nur.
  */
-function foot(s: Setup, x: number, w: number, bottom: number, draw: boolean, o: { center?: boolean; font?: FontKey; caps?: boolean } = {}): number {
+export function foot(s: Setup, x: number, w: number, bottom: number, draw: boolean, o: { center?: boolean; font?: FontKey; caps?: boolean } = {}): number {
   const { b, u, c } = s
   let y = bottom
   const codeW = s.code ? Math.min(17 * u, w * 0.4) : 0
@@ -223,7 +223,8 @@ export function player(doc: AlbumDoc, W: number, H: number, img: ImageAsset | nu
   block(p.x, p.y, p.w, true)
   return { width: W, height: H, items: b.items }
 }
-const b2 = (ink: string, paper: string) => { const p = [1, 3, 5].map((i) => [parseInt(ink.slice(i, i + 2), 16), parseInt(paper.slice(i, i + 2), 16)]); return '#' + p.map(([a, z]) => Math.round(a * 0.4 + z * 0.6).toString(16).padStart(2, '0')).join('') }
+/** Abgeschwächte Schriftfarbe */
+export const b2 = (ink: string, paper: string) => { const p = [1, 3, 5].map((i) => [parseInt(ink.slice(i, i + 2), 16), parseInt(paper.slice(i, i + 2), 16)]); return '#' + p.map(([a, z]) => Math.round(a * 0.4 + z * 0.6).toString(16).padStart(2, '0')).join('') }
 const DOT = 'M180 0 C280 0 360 80 360 180 C360 280 280 360 180 360 C80 360 0 280 0 180 C0 80 80 0 180 0 Z'
 const PAUSE = 'M180 0 C280 0 360 80 360 180 C360 280 280 360 180 360 C80 360 0 280 0 180 C0 80 80 0 180 0 Z M122 110 L122 250 L160 250 L160 110 Z M200 110 L200 250 L238 250 L238 110 Z'
 const PREV = 'M20 50 L70 50 L70 310 L20 310 Z M340 50 L340 310 L90 180 Z'

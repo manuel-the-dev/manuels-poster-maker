@@ -7,11 +7,18 @@ import { originals } from './originals'
 import { strips } from './png'
 import { RowDeflater } from './pngEncoder'
 import { withBleed } from '../poster/formats'
-import type { ImageAsset, Scene } from '../poster/types'
+import type { ImageAsset, Scene, SceneItem } from '../poster/types'
 
 const PT = 72 / 25.4
 const f = (v: number) => String(Math.round(v * 10000) / 10000)
 const hex4 = (v: number) => v.toString(16).padStart(4, '0').toUpperCase()
+
+/** Wo das ganze Bild liegen muss, damit sein Ausschnitt genau die Fläche des Elements füllt */
+export function wholeImage({ x, y, w, h, crop }: Pick<Extract<SceneItem, { kind: 'image' }>, 'x' | 'y' | 'w' | 'h' | 'crop'>) {
+  if (!crop) return { x, y, w, h }
+  const W = w / crop.w, H = h / crop.h
+  return { x: x - crop.x * W, y: y - crop.y * H, w: W, h: H }
+}
 
 /** PDF in exakter Endgröße: Text als echter Text mit eingebetteter Schrift, Cover aus dem Original. */
 export async function renderPdf(input: Scene, bleed: number, get: (id: string) => ImageAsset | undefined, meta: { title: string; author: string }, progress: (p: number) => void = () => {}): Promise<Blob> {
@@ -64,7 +71,9 @@ export async function renderPdf(input: Scene, bleed: number, get: (id: string) =
       const asset = get(it.assetId)
       if (!asset) throw new Error('Das Cover fehlt.')
       if (!images.has(it.assetId)) images.set(it.assetId, { name: `Im${images.size}`, image: await embedImage(pdf, asset) })
-      ops.push(`q ${f(it.w * PT)} 0 0 ${f(it.h * PT)} ${f(X(it.x))} ${f(Y(it.y + it.h))} cm /${images.get(it.assetId)!.name} Do Q`)
+      // Ausschnitt: das ganze Bild größer setzen und auf die sichtbare Fläche beschneiden
+      const p = wholeImage(it), clip = it.crop ? `${f(X(it.x))} ${f(Y(it.y + it.h))} ${f(it.w * PT)} ${f(it.h * PT)} re W n ` : ''
+      ops.push(`q ${clip}${f(p.w * PT)} 0 0 ${f(p.h * PT)} ${f(X(p.x))} ${f(Y(p.y + p.h))} cm /${images.get(it.assetId)!.name} Do Q`)
     } else {
       const { glyphs } = shape(it.text, it.font, it.tnum)
       for (let i = 0; i < glyphs.length;) {

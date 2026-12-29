@@ -16,10 +16,10 @@ export function titled(doc: AlbumDoc, own: TitleFont | null, layout: (d: AlbumDo
   let d = letters === 'klein' || letters === 'gross' || (letters === null && isScript(font)) ? { ...doc, title: turn(doc.title), collage: { ...doc.collage, title: turn(doc.collage.title) } } : doc
   // Unterschrift und Code teilen sich die unterste Zeile, der Code steht dann links.
   if (sign) d = { ...d, spotify: { ...d.spotify, show: false } }
-  const set = (size: number) => withTitleFont(font, () => layout(d), { ...doc.titleStyle, size }, doc.textFont, !!sign)
+  const set = (size: number) => withTitleFont(font, () => layout(d), { ...doc.titleStyle, size }, doc.textFont, !!sign, doc.songFont)
   let scene = set(doc.titleStyle.size)
   if (customTitle(font, doc.titleStyle)) {
-    const least = songSize(withTitleFont(own, () => layout(d), null, doc.textFont, !!sign)) * 0.8
+    const least = songSize(withTitleFont(own, () => layout(d), null, doc.textFont, !!sign, doc.songFont)) * 0.8
     if (!settled(scene, least)) {
       // Größte passende Stufe durch Halbieren suchen
       let lo = 14, hi = 0, best = set(doc.titleStyle.size * 0.88 ** lo)
@@ -38,9 +38,15 @@ export function titled(doc: AlbumDoc, own: TitleFont | null, layout: (d: AlbumDo
     const ghost = big.length > 2 && count.size === 2 ? [...count].sort((a, b) => b[1] - a[1])[0][0] : null
     for (const i of big) if (i.fill !== ghost) i.fill = color
   }
+  if (doc.mode === 'album' && (doc.songColor || doc.textColor)) for (const i of scene.items) {
+    if (i.kind !== 'text' || i.role === 'titel' || i.role === 'echo') continue
+    i.fill = (SONG.has(i.role) ? doc.songColor : doc.textColor) ?? i.fill
+  }
   if (sign) addSign(scene, doc, sign)
   return scene
 }
+
+const SONG = new Set(['song', 'nr', 'zeit', 'punkte'])
 
 /** Text der Unterschrift; leer, wenn keine auf das Poster soll */
 export function signOf(doc: AlbumDoc): string {

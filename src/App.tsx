@@ -4,6 +4,7 @@ import { addImage, assets, fitDevice } from './lib/image'
 import { load } from './music'
 import type { Hit } from './music/types'
 import type { AlbumDoc } from './poster/types'
+import { isSingle, templates } from './poster/templates'
 import { emptyDoc, useDoc } from './store'
 import type { Figure } from './collage/types'
 import { cutOut, small, warmUp, watchModel, wholePhoto } from './collage/segment'
@@ -83,6 +84,7 @@ export function App() {
         spotify: { ...emptyDoc.spotify, show: d.spotify.show },
         id: crypto.randomUUID(), title: a.title, artist: a.artist, year: a.year, release: a.release, label: a.label, countText: null, totalText: null,
         tracks: a.tracks.map((t) => ({ id: crypto.randomUUID(), ...t })),
+        ...(a.tracks.length === 1 && !templates[d.template].single && !isSingle(d) ? { template: 'vollbild' as const, coverLook: {}, backdrop: { ...d.backdrop, kind: null, dark: null } } : a.tracks.length > 3 && templates[d.template].single ? { template: 'klassik' as const, coverLook: {}, backdrop: { ...d.backdrop, kind: null, dark: null } } : {}),
         paper: null, coverId: img?.asset.id ?? null, palette: img?.palette ?? [],
       }))
       setEditing(true)
@@ -173,7 +175,7 @@ export function App() {
           </div>
         </header>
         <div className="modes" role="group" aria-label="Art des Posters">
-          <button aria-pressed={!collage} onClick={() => collage && set({ mode: 'album' })}>Album-Poster</button>
+          <button aria-pressed={!collage} onClick={() => collage && set({ mode: 'album' })}>Album und Single</button>
           <button aria-pressed={collage} onClick={() => !collage && set((d) => ({ mode: 'collage', collage: { ...d.collage, title: d.collage.title || d.artist } }))}>Künstler-Collage</button>
         </div>
         <div hidden={collage}><Search onPick={pick} loading={loading} />{editing && <button className="link own" onClick={ownMusic}>Poster für eigene Songs anlegen</button>}</div>
